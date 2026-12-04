@@ -1,0 +1,13 @@
+.DS_Store
+.venv/
+__pycache__/
+*.py[cod]
+.env
+.env.*
+!.env.example
+.ipynb_checkpoints/
+.pytest_cache/
+data/raw/
+data/processed/
+data/duckdb_tmp/
+reports/runs/pending/
