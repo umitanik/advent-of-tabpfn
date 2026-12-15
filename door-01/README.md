@@ -13,9 +13,49 @@ How much do more training rows improve predictions? This study compares TabPFN-4
 
 These are TabPFN-4 means. Taxi error falls by **5.9% from 10k to 10M**, with larger gains on rare routes. Fraud improves from 10k but peaks at 1M. More rows do not always help.
 
-The study contains 34 completed runs. Small sizes use three seeds; TabPFN-4 at 1M and 10M uses two, and TabPFN-3.5 at 1M uses one. Every run uses one estimator.
+The study contains 34 completed runs. Small sizes use three seeds; TabPFN-4 at 1M and 10M uses two, and TabPFN-3.5 at 1M uses one. Every run uses one estimator. Error bars show ±1 standard deviation across seeds.
 
-[Full results and plots](reports/results.md) · [Notebook](notebooks/tabpfn4_scale_study.ipynb) · [Method](docs/method.md)
+### Taxi trip duration
+
+<p align="center">
+  <img src="reports/figures/taxi_curve.png" alt="NYC taxi RMSE versus training rows for TabPFN-4 and TabPFN-3.5" width="80%">
+</p>
+
+Error falls with every step in data size, most between 10k and 100k rows. At 1M rows TabPFN-3.5 is slightly ahead of TabPFN-4: 6.09 versus 6.13 minutes, from a single TabPFN-3.5 seed.
+
+<p align="center">
+  <img src="reports/figures/taxi_segments.png" alt="TabPFN-4 taxi RMSE by how often the zone pair appears in the training pool" width="80%">
+</p>
+
+Rare routes gain the most. For zone pairs seen fewer than 100 times in the pool, RMSE falls by 14.5% (10.68 → 9.13 minutes) from 10k to 10M rows. For pairs seen at least 10k times, it falls by 3.3% (5.13 → 4.96).
+
+<p align="center">
+  <img src="reports/figures/taxi_runtime.png" alt="Taxi wall-clock time per run versus training rows" width="80%">
+</p>
+
+At 1M rows a TabPFN-4 run takes 18 seconds, against 213 seconds for TabPFN-3.5. With 10M rows TabPFN-4 takes 382 seconds, almost all of it for prediction. Times include upload and queueing.
+
+### Card fraud
+
+<p align="center">
+  <img src="reports/figures/fraud_curve.png" alt="Card fraud PR-AUC versus training rows for TabPFN-4 and TabPFN-3.5" width="80%">
+</p>
+
+PR-AUC jumps from 0.38 to 0.96 between 10k and 100k rows. The 10k samples contain only 8 frauds, so their three seeds vary widely. TabPFN-4 peaks at 0.98 with 1M rows and drops to 0.94 with 10M.
+
+<p align="center">
+  <img src="reports/figures/fraud_recall.png" alt="Share of frauds caught at a 0.1% false-positive rate versus training rows" width="80%">
+</p>
+
+At a 0.1% false-positive rate, TabPFN-4 catches 98.9% of test frauds with 100k rows, 99.9% with 1M and 97.3% with 10M.
+
+<p align="center">
+  <img src="reports/figures/fraud_runtime.png" alt="Fraud wall-clock time per run versus training rows" width="80%">
+</p>
+
+At 1M rows a run takes 19 seconds with TabPFN-4 and 214 seconds with TabPFN-3.5. With 10M rows TabPFN-4 takes 360 seconds.
+
+[Full tables](reports/results.md) · [Notebook](notebooks/tabpfn4_scale_study.ipynb) · [Method](docs/method.md)
 
 ## Data
 
