@@ -1,4 +1,11 @@
-# Competition data is not ours to share.
 data/
-# train.csv plus a fold column: over GitHub's 100 MB file limit. folds.csv carries the split.
 folds/train_folds.csv
+
+!results/results.csv
+
+/analyze.ipynb
+/old_runs/
+*.log
+autofit-live-*.html
+/approaches/03_autofit_insights/round3/
+/approaches/03_autofit_insights/round4/
