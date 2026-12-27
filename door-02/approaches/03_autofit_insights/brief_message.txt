@@ -1,0 +1,24 @@
+Brief from the user's own analysis (run locally on the same 2 folds) and from Approach 2, an earlier Autofit session with this exact setup.
+
+What the data shows
+- Train and test are one distribution (a model separating them: AUC 0.502). No missing values. Scores run 1.0 to 10.0 in steps of 0.1.
+- The signal sits in a few columns: engagement_score and burnout_score (AUC 0.778 each alone), manager_support_score 0.714, work_life_balance_score 0.681, overtime_hours_per_week 0.664. Every numeric column is monotone in attrition; encoding a column by its per-value rate beats its raw value by at most 0.0035 AUC.
+- The target is close to additive: gradient-boosted trees with one split per tree score 0.83506, depth 2 0.83503, unlimited 0.83383 (out of fold).
+- 7 columns carry no single-column signal (AUC 0.511 or less): stock_option_level, department, business_travel_days_per_year, marital_status, education_level, gender, uses_ai_tools_at_work. department has a small effect once perceived_ai_job_risk is held fixed.
+- `original` is not a faithful copy: the strong columns' effects are 1.3 to 1.8 times steeper in train, category effects mostly vanished (job_role: train rate moves 0.06 per unit of original rate), and the joint structure differs (train vs original separable at AUC 0.776). Per-value statistics from `original` are on the wrong scale.
+- Synthetic traces, all tiny: years_since_promotion > years_at_company in 0.125% of train (26.6% attrition, never in `original`); commute_minutes capped at 71 and training_hours at 49.
+
+Plain TabPFN (Approach 2's baseline, 0.835874)
+- Per-bin offsets on its logit for any single column or any of the 15 strongest column pairs, fit on one fold and scored on the other, never beat it. Trees on its logit plus all columns: 0.83500.
+- Its worst errors are leavers given about 4% who look like stayers on every strong column.
+
+Approach 2 (same setup, 5 experiments)
+- value frequency over training + test rows 0.835718; per-value attrition rate and count from `original` 0.835692; 11 HR ratios 0.835714. Each ranks rows almost exactly like the baseline (Spearman 0.998 or more); ensemble of all 0.835924.
+- Pitfall: the template's lookup helper cut `original` down by the first shared column (age), so the first `original` experiment failed with RowDependentFeatures. Load the full table once in fit().
+- Not tried: PREPROCESS_TRANSFORMS; `original` rows as extra training rows.
+
+Priorities for the 4 experiments
+1. Model side: TabPFN's own preprocessing and settings (PREPROCESS_TRANSFORMS and similar). Keep MODEL_PATH and N_ESTIMATORS=4: the TabPFN token budget is tight.
+2. Fewer columns: drop the no-signal columns above and see whether TabPFN gains.
+3. Diversity for the ensemble: an experiment whose predictions rank rows differently from the baseline is worth more than another feature variant.
+4. Skip: more per-value statistics from `original`, value frequencies, ratio or interaction features.

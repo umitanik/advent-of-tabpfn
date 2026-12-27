@@ -1,0 +1,14 @@
+I gave you a Kaggle competition dataset: the files in this folder, described in competition.md. Make a submission for me.
+
+Work on your own until all three output files are written; do not ask me questions.
+
+Evaluation rules (follow them exactly):
+- Validate with the `fold` column in train_folds.csv: for each fold f, train on the rows with fold != f and predict the rows with fold == f. Do not use `fold` or `id` as features.
+- Do any tuning or early stopping only inside the training rows of each fold, never on the predicted fold.
+- Metric: ROC AUC of P(attrition = Yes).
+- Do not use the TabPFN API or Autofit, and do not search the web.
+
+Write three files in this folder:
+- oof_claude.csv: id, fold, attrition, pred (the out-of-fold P(Yes) for every training row)
+- submission_claude.csv: same format as sample_submission.csv
+- insights.md: a brief of what you found in the data that matters for modelling and how you used it
